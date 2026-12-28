@@ -16,7 +16,10 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -34,6 +37,17 @@
         }
       ]
     ],
-    "scheme": "qafla"
+    "scheme": "qafla",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "788e6f4c-f027-4f19-9e83-8af41350af73"
+      }
+    },
+    "owner": "subainamonib"
   }
 }
