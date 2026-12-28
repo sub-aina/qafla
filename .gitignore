@@ -43,3 +43,6 @@ yarn-error.*
 
 # test account passwords (never commit)
 .test-accounts.local.json
+
+# demo seed: contains real email addresses (never commit)
+supabase/*.local.sql

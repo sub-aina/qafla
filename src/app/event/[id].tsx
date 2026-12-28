@@ -7,7 +7,7 @@ import { LABEL } from '../../LivePass';
 import { profileComplete, type PublicEvent } from '../../server';
 import { color, font } from '../../theme';
 import { useQuery } from '../../useQuery';
-import { Async, Button, FormError, H1, P, Screen, fee, seatsOf, when } from '../../ui';
+import { Async, Button, FormError, H1, P, SampleTag, Screen, fee, seatsOf, when } from '../../ui';
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,7 +32,10 @@ function Details({ e }: { e: PublicEvent }) {
   const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
   return (
     <View>
-      <Text style={styles.category}>{e.category}</Text>
+      <View style={styles.top}>
+        <Text style={styles.category}>{e.category}</Text>
+        {e.isDemo && <SampleTag />}
+      </View>
       <H1>{e.title}</H1>
       <View style={styles.facts}>
         <Fact label="When" value={when(e.startsAt)} />
@@ -106,7 +109,8 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const styles = StyleSheet.create({
-  category: { fontFamily: font.medium, fontSize: 13, color: color.muted, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  category: { fontFamily: font.medium, fontSize: 13, color: color.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   facts: { marginTop: 16, marginBottom: 20, borderTopWidth: 1, borderColor: color.line },
   fact: { flexDirection: 'row', paddingVertical: 10, borderBottomWidth: 1, borderColor: color.line, gap: 12 },
   factLabel: { fontFamily: font.body, fontSize: 15, color: color.muted, width: 88 },

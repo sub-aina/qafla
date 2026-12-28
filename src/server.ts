@@ -120,7 +120,7 @@ const canRunRollCall = (db: Db, caller: string, eventId: string) => isOrganizer(
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
 /** Public event fields plus seats left and organizer name. Nothing about members. */
-export type PublicEvent = EventRow & { seatsLeft: number; organizerName: string };
+export type PublicEvent = EventRow & { seatsLeft: number; organizerName: string; isDemo?: boolean };
 const publicEvent = (db: Db, e: EventRow): PublicEvent => ({
   ...e,
   seatsLeft: Math.max(0, e.capacity - taken(db, e.id)),
@@ -231,7 +231,7 @@ export function act(db: Db, ctx: Ctx, caller: string, bookingId: string, action:
 
 // ---------- organizer board ----------
 
-export type Applicant = { booking: Omit<BookingRow, 'passToken'>; profile: Profile; email: string; isCaptain: boolean };
+export type Applicant = { booking: Omit<BookingRow, 'passToken'>; profile: Profile; email: string; isCaptain: boolean; isDemo?: boolean };
 
 export function eventBookings(db: Db, caller: string, eventId: string): Applicant[] {
   if (!isOrganizer(db, caller, eventId)) fail('Only the organizer can see applicants.');

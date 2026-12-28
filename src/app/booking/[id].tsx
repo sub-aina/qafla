@@ -7,6 +7,7 @@ import { isActive, type Status } from '../../booking';
 import { LivePass } from '../../LivePass';
 import type { MyBooking } from '../../server';
 import { color, font } from '../../theme';
+import { useDemoAdvance } from '../../useDemoAdvance';
 import { useQuery } from '../../useQuery';
 import { Async, Button, FormError, H2, P, Row, Screen, fee, when } from '../../ui';
 
@@ -26,6 +27,8 @@ export default function BookingScreen() {
 }
 
 function Pass({ b }: { b: MyBooking }) {
+  // Sample events approve themselves after applying and after paying.
+  useDemoAdvance(b.id, b.reachedAt[b.stage] ?? 0, !!b.event.isDemo && (b.stage === 'applied' || b.stage === 'paid'));
   const [busy, setBusy] = useState<'pay' | 'cancel'>();
   const [error, setError] = useState<string>();
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -54,6 +57,7 @@ function Pass({ b }: { b: MyBooking }) {
       <View style={styles.message} accessibilityLiveRegion="polite">
         <H2>{message.title}</H2>
         <P muted>{message.body}</P>
+        {b.event.isDemo && isActive(b.stage) && b.stage !== 'confirmed' && <P muted>Sample event: approval is automatic.</P>}
       </View>
 
       <FormError message={error} />

@@ -82,6 +82,9 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
   );
 }
 
+/** Small label for sample (demo) events. */
+export const SampleTag = () => <Text style={styles.sample}>Sample</Text>;
+
 /** A form-level error, for problems that are not about one field. */
 export const FormError = ({ message }: { message?: string }) =>
   message ? <Text style={[styles.error, styles.formError]} accessibilityLiveRegion="assertive">{message}</Text> : null;
@@ -173,6 +176,7 @@ export const styles = StyleSheet.create({
   chipOn: { backgroundColor: color.ink, borderColor: color.ink },
   chipText: { fontFamily: font.medium, fontSize: 15, color: color.ink },
   chipTextOn: { color: color.paper },
+  sample: { fontFamily: font.medium, fontSize: 12, color: color.ink, backgroundColor: color.paid, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 48, paddingHorizontal: 8 },
   centerText: { textAlign: 'center', marginTop: 6 },
   emptyAction: { marginTop: 20, alignSelf: 'stretch' },

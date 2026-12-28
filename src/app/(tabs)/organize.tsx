@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { addSampleEvents, errorText, getProfile, myEvents, rollCallEvents } from '../../api';
+import { createDemoEvent, errorText, getProfile, myEvents, rollCallEvents } from '../../api';
 import { EventCard } from '../../EventCard';
 import { profileComplete } from '../../server';
 import { useQuery } from '../../useQuery';
@@ -16,11 +16,13 @@ export default function Organize() {
   const [error, setError] = useState<string>();
 
   const create = (ready: boolean) => router.push(ready ? '/edit-event' : '/profile?next=/edit-event');
-  const seed = async () => {
+  // A practice event with six sample members, then straight to its board.
+  const tryOrganizer = async (ready: boolean) => {
+    if (!ready) return router.push('/profile?next=/organize');
     setBusy(true);
     setError(undefined);
     try {
-      await addSampleEvents();
+      router.push(`/board/${await createDemoEvent()}`);
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -47,7 +49,7 @@ export default function Organize() {
                 action={
                   <View>
                     <Button title="Create event" onPress={() => create(ready)} />
-                    <Button kind="secondary" title="Add 6 sample events" onPress={seed} busy={busy} style={{ marginTop: 12 }} />
+                    <Button kind="secondary" title="Try the organizer side" onPress={() => tryOrganizer(ready)} busy={busy} style={{ marginTop: 12 }} />
                     <View style={{ marginTop: 12 }}><FormError message={error} /></View>
                   </View>
                 }

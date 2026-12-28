@@ -7,7 +7,6 @@ import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 import type { Action, Status } from './booking';
 import type { Scan } from './rollcall';
-import { sampleEvents } from './seed';
 import * as S from './server';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -178,12 +177,12 @@ export async function saveProfile(p: S.ProfileInput) {
 
 type EventDb = {
   id: string; organizer_id: string; title: string; category: S.Category; description: string; starts_at: string;
-  place: string; fee: number; capacity: number; schedule: string; included: string; seats_left: number; organizer_name: string;
+  place: string; fee: number; capacity: number; schedule: string; included: string; seats_left: number; organizer_name: string; is_demo: boolean;
 };
 const toEvent = (r: EventDb): S.PublicEvent => ({
   id: r.id, organizerId: r.organizer_id, title: r.title, category: r.category, description: r.description,
   startsAt: Date.parse(r.starts_at), place: r.place, fee: r.fee, capacity: r.capacity, schedule: r.schedule,
-  included: r.included, seatsLeft: r.seats_left, organizerName: r.organizer_name,
+  included: r.included, seatsLeft: r.seats_left, organizerName: r.organizer_name, isDemo: r.is_demo,
 });
 const toEventDb = (e: S.EventInput) => ({
   title: e.title, category: e.category, description: e.description, starts_at: new Date(e.startsAt).toISOString(),
@@ -215,13 +214,11 @@ export async function saveEvent(input: S.EventInput, id?: string) {
   emit();
   return r;
 }
-/** Adds the six sample events once. A second tap adds nothing. */
-export async function addSampleEvents() {
-  const rows = sampleEvents(Date.now()).map((e, i) => ({ ...toEventDb(e), seed_key: `sample-${i + 1}` }));
-  const added = ok(await supabase.from('events').upsert(rows, { onConflict: 'organizer_id,seed_key', ignoreDuplicates: true }).select('id')) as { id: string }[];
+/** A practice event with six sample members, one per person. Calling it again returns the same event. */
+export async function createDemoEvent() {
+  const id = ok(await supabase.rpc('create_demo_event')) as string;
   emit();
-  if (added.length === 0) throw new S.AppError('The sample events are already in your list.');
-  return added;
+  return id;
 }
 
 // ---------- bookings ----------
@@ -254,6 +251,12 @@ export async function applyTo(eventId: string) {
   emit();
   return { id };
 }
+/** Sample events only: plays the other side of the booking, one stage, at least 3 seconds after the last. */
+export async function demoAdvance(bookingId: string) {
+  const stage = ok(await supabase.rpc('demo_advance', { p_booking: bookingId })) as Status;
+  emit();
+  return stage;
+}
 export async function act(bookingId: string, action: Action) {
   const stage = ok(await supabase.rpc('booking_act', { p_booking: bookingId, p_action: action })) as Status;
   emit();
@@ -264,7 +267,7 @@ export async function act(bookingId: string, action: Action) {
 
 type ApplicantDb = {
   id: string; event_id: string; user_id: string; code: string; stage: Status; reached_at: S.BookingRow['reachedAt'];
-  name: string; phone: string; city: string; emergency_name: string; emergency_phone: string; email: string; is_captain: boolean;
+  name: string; phone: string; city: string; emergency_name: string; emergency_phone: string; email: string; is_captain: boolean; is_demo: boolean;
 };
 export async function eventBookings(eventId: string): Promise<S.Applicant[]> {
   return (ok(await supabase.rpc('event_bookings', { p_event: eventId })) as ApplicantDb[]).map((r) => ({
@@ -272,6 +275,7 @@ export async function eventBookings(eventId: string): Promise<S.Applicant[]> {
     profile: { id: r.user_id, name: r.name, phone: r.phone, city: r.city, emergencyName: r.emergency_name, emergencyPhone: r.emergency_phone },
     email: r.email,
     isCaptain: r.is_captain,
+    isDemo: r.is_demo,
   }));
 }
 export async function setCaptain(eventId: string, userId: string, on: boolean) {

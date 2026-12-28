@@ -5,6 +5,7 @@ import { act, errorText, eventBookings, getEvent, setCaptain } from '../../api';
 import { STAGES, type Action } from '../../booking';
 import { LABEL } from '../../LivePass';
 import { color, font } from '../../theme';
+import { useDemoAdvance } from '../../useDemoAdvance';
 import { useQuery } from '../../useQuery';
 import { Async, Button, Empty, FormError, H1, H2, P, Row, Screen, clock, fee } from '../../ui';
 
@@ -42,7 +43,7 @@ export default function MemberDetails() {
             <P muted>{m.booking.code} · {event.title}</P>
 
             <View style={styles.box}>
-              <Line label="Email" value={m.email} />
+              {!!m.email && <Line label="Email" value={m.email} />}
               <Line label="Phone" value={m.profile.phone} />
               <Line label="City" value={m.profile.city} />
               <Line label="Emergency" value={`${m.profile.emergencyName}, ${m.profile.emergencyPhone}`} />
@@ -60,7 +61,9 @@ export default function MemberDetails() {
 
             <FormError message={error} />
             {m.booking.stage === 'applied' && <Button title="Verify member" onPress={() => doAct('verify')} busy={busy === 'verify'} />}
-            {m.booking.stage === 'verified' && <P muted>Waiting for the member to pay {fee(event.fee)}.</P>}
+            {m.booking.stage === 'verified' && (event.isDemo && m.isDemo
+              ? <SampleMemberPays bookingId={m.booking.id} reached={m.booking.reachedAt.verified ?? 0} />
+              : <P muted>Waiting for the member to pay {fee(event.fee)}.</P>)}
             {m.booking.stage === 'paid' && (
               <View>
                 <P muted>The member made a demo payment of {fee(event.fee)}. Confirm it to give them their QR.</P>
@@ -95,6 +98,12 @@ export default function MemberDetails() {
       }
     </Async>
   );
+}
+
+/** On a practice event, a sample member pays by themselves about 4 seconds after being verified. */
+function SampleMemberPays({ bookingId, reached }: { bookingId: string; reached: number }) {
+  useDemoAdvance(bookingId, reached, true);
+  return <P muted>Sample member: they pay by themselves in a few seconds.</P>;
 }
 
 const Line = ({ label, value }: { label: string; value: string }) => (

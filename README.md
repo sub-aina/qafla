@@ -17,7 +17,7 @@ Screenshots use sample events and made-up test accounts.
 You need two browser windows so you can be the organizer and a member at the same time.
 
 1. **Window 1 (organizer).** Open the [live demo](https://qafla-app.expo.app) and create an account. Fill in your profile.
-2. Go to **Organize** and tap **Create event**, or **Add 6 sample events**.
+2. Go to **Organize** and tap **Create event**.
 3. **Window 2 (member).** Open a private window, go to the demo, and create a second account. Fill in its profile.
 4. In **Explore**, open your event and tap **Apply**, then **View your pass**. Keep this window visible.
 5. **Window 1.** In **Organize**, open the event, then **Open member board**. Tap the member and **Verify member**.

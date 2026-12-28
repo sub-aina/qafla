@@ -2,12 +2,15 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import type { PublicEvent } from './server';
 import { color, font } from './theme';
-import { Card, fee, seats, when } from './ui';
+import { Card, SampleTag, fee, seats, when } from './ui';
 
 export function EventCard({ e, onPress }: { e: PublicEvent; onPress?: () => void }) {
   return (
-    <Card onPress={onPress ?? (() => router.push(`/event/${e.id}`))} label={`${e.title}, ${when(e.startsAt)}, ${e.place}, ${fee(e.fee)}, ${seats(e.seatsLeft)}`}>
-      <Text style={styles.category}>{e.category}</Text>
+    <Card onPress={onPress ?? (() => router.push(`/event/${e.id}`))} label={`${e.isDemo ? 'Sample event, ' : ''}${e.title}, ${when(e.startsAt)}, ${e.place}, ${fee(e.fee)}, ${seats(e.seatsLeft)}`}>
+      <View style={styles.top}>
+        <Text style={styles.category}>{e.category}</Text>
+        {e.isDemo && <SampleTag />}
+      </View>
       <Text style={styles.title}>{e.title}</Text>
       <Text style={styles.detail}>{when(e.startsAt)}</Text>
       <Text style={styles.detail}>{e.place}</Text>
@@ -20,6 +23,7 @@ export function EventCard({ e, onPress }: { e: PublicEvent; onPress?: () => void
 }
 
 const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   category: { fontFamily: font.medium, fontSize: 13, color: color.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   title: { fontFamily: font.display, fontSize: 24, lineHeight: 28, color: color.ink, marginTop: 4, marginBottom: 6 },
   detail: { fontFamily: font.body, fontSize: 15, lineHeight: 22, color: color.ink },
