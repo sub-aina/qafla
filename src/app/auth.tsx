@@ -7,7 +7,7 @@ import { color } from '../theme';
 import { Button, Field, FormError, H1, P, Screen } from '../ui';
 
 export default function Auth() {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
@@ -44,8 +44,9 @@ export default function Auth() {
         </View>
         <H1>{signup ? 'Create your account' : 'Log in'}</H1>
         <View style={styles.gap}>
-          <P muted>{signup ? 'Book trips, camps and workshops, or organize your own.' : 'Your passes and events are waiting.'}</P>
+          <P muted>{signup ? 'Book group trips, camps and hangouts. Your pass updates live as you’re approved.' : 'Your passes and events are waiting.'}</P>
         </View>
+        {signup && <View style={styles.sent}><P>This is a demo. Made-up details are fine, and payments are simulated.</P></View>}
         {sent && !errors.form && <View style={styles.sent} accessibilityLiveRegion="polite"><P>{sent}</P></View>}
         <FormError message={errors.form} />
         <Field
