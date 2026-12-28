@@ -6,27 +6,30 @@ Qafla (قافلہ, "caravan") is a group event app for uni trips, camps, worksho
 
 > **Payments are simulated.** The Pay button moves the booking to "paid" and nothing else. No payment provider is connected, and no money moves.
 
-| Explore | Live pass | Organizer board | Family page |
-|---|---|---|---|
-| ![Explore](docs/screenshots/explore.png) | ![Confirmed pass](docs/screenshots/pass-confirmed.png) | ![Organizer board](docs/screenshots/board.png) | ![Family page](docs/screenshots/family.png) |
+![Qafla on a computer: the app runs inside a phone frame next to a short intro](docs/screenshots/desktop.jpg)
+
+| Live pass | Organizer board | Family page |
+|---|---|---|
+| ![Confirmed pass](docs/screenshots/pass-confirmed.png) | ![Organizer board](docs/screenshots/board.png) | ![Family page](docs/screenshots/family.png) |
 
 Screenshots use sample events and made-up test accounts.
 
 ## Try it yourself
 
-You need two browser windows so you can be the organizer and a member at the same time.
+One person and one browser window is enough. On a computer the app opens inside a phone frame; on a phone it fills the screen.
 
-1. **Window 1 (organizer).** Open the [live demo](https://qafla-app.expo.app) and create an account. Fill in your profile.
-2. Go to **Organize** and tap **Create event**.
-3. **Window 2 (member).** Open a private window, go to the demo, and create a second account. Fill in its profile.
-4. In **Explore**, open your event and tap **Apply**, then **View your pass**. Keep this window visible.
-5. **Window 1.** In **Organize**, open the event, then **Open member board**. Tap the member and **Verify member**.
-   - Window 2: the pass changes to "Verified" by itself, without a reload.
-6. **Window 2.** Tap **Pay (demo)**. This is simulated.
-7. **Window 1.** Tap **Confirm payment**.
-   - Window 2: the pass turns green and shows the QR code a captain scans at roll call.
+**As a member**
 
-Optional: from window 1, open **Roll call**, tap **Download roster** and check the member in. Then post **Reached safely**. In window 2, tap **Create family link** on the pass and open that link while logged out.
+1. Open the [live demo](https://qafla-app.expo.app) and create an account. Made-up details are fine. Fill in your profile when asked.
+2. In **Explore**, open any event marked **Sample** and tap **Apply**. Stay on your pass: about 4 seconds later it moves to "Verified" by itself.
+3. Tap **Pay (demo)**. This is simulated. About 4 seconds later the pass turns green and shows your QR code.
+4. Optional: tap **Create family link**, then **Share link**, and open the link in a private window. That's what your family sees.
+
+**As an organizer**
+
+5. Go to **Organize** and tap **Try the organizer side**. You get a practice event with six sample members at different stages.
+6. Tap a member marked **Needs review**, then **Verify member**. A few seconds later they pay by themselves. Tap **Confirm payment**.
+7. Back on the board, open **Roll call** and tap **Download roster**. Check people in with **Check in**, or scan their passes on a phone. Then post **Reached safely**.
 
 ## Tech stack
 
