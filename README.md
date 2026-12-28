@@ -21,39 +21,6 @@ Built with Expo SDK 58, Expo Router and TypeScript, with Supabase (Postgres, Aut
 |---|---|---|
 | ![Board](docs/screenshots/board.png) | ![Roll call](docs/screenshots/rollcall.png) | ![Family page](docs/screenshots/family.png) |
 
-## Setup
-
-1. **Create a Supabase project.** The free tier is enough.
-2. **Run the migrations in order.** Paste each file into the SQL editor:
-   1. `supabase/migrations/20261228000001_tables.sql`
-   2. `supabase/migrations/20261228000002_functions.sql`
-   3. `supabase/migrations/20261228000003_realtime.sql`
-3. **Choose an email setting.** In Authentication > Sign In / Providers > Email:
-   - Turn **Confirm email** off for a quick demo, so sign-up logs you straight in.
-   - Leave it on to require confirmation. The app then shows "We sent a link…" after sign-up.
-4. **Add your keys.**
-   ```
-   cp .env.example .env
-   ```
-   Fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from Project Settings > API.
-   - Both values are public and ship inside the app.
-   - Never put a secret key, service role key or database password in `.env`.
-5. **Run the app.**
-   ```
-   npm install
-   npx expo start
-   ```
-   Scan the QR code with Expo Go, or press `w` for the browser.
-6. **Add sample events (optional).** As an organizer, open Organize and tap **Add 6 sample events**. It only adds them once.
-
-### Checks
-
-```
-npm run typecheck
-npm run lint
-npm test        # booking rules and server rule spec (node:test)
-```
-
 ## How it works
 
 ### Booking stages
@@ -110,34 +77,6 @@ The app keeps one Realtime channel on `bookings` and `event_captains`.
 - Any change on them makes the open screen refetch through RLS-checked functions. The realtime payload itself is never trusted.
 - It also refetches each time the channel reaches `SUBSCRIBED`, including after a reconnect, so a change made while the channel was down is not missed.
 - Pull to refresh on the pass and the board does the same by hand.
-
-## Deploying the web version (EAS Hosting)
-
-`app.json` uses `"web": { "output": "server" }`, so every route, including `/family/<token>`, renders when it is opened directly. No SPA fallback is needed.
-
-```
-npx eas-cli@latest login
-npx eas-cli@latest init                 # first time only, links the project
-npx expo export --platform web
-npx eas-cli@latest deploy               # preview URL; pick a subdomain the first time
-npx eas-cli@latest deploy --prod        # production URL, e.g. https://<name>.expo.app
-```
-
-`EXPO_PUBLIC_*` values are inlined when you run `npx expo export`, not when you deploy. This affects two things:
-
-- The Supabase URL and key must be in `.env` (or `.env.local`) on the machine that runs the export.
-- `EXPO_PUBLIC_WEB_URL` is the base for family links shared from a phone. Set it to your production URL (for example `https://<name>.expo.app`) in `.env` or `.env.local`. For EAS builds, set it as a plain text EAS environment variable instead. After you change it, export and deploy again.
-- On web, the app falls back to the page's own address when it isn't set.
-
-## Known limits
-
-- **Payments are simulated.** No payment provider, no refunds, and no money moves.
-- **The family page does not update live.** It says to refresh for the latest checkpoint.
-- **Not tested on a real phone yet:** the camera scanner and true offline roll call (airplane mode). The offline logic is tested in code and in the browser.
-- **Events can't be deleted or archived**, only edited.
-- **Web quirks:** pull to refresh has no effect in a desktop browser (use the browser's reload), and the web header's back button is small.
-- **Realtime:** in testing, one change was missed on a first connect, before the channel was fully subscribed. The refetch on `SUBSCRIBED` now covers that case, but it has not been re-measured at scale.
-- One captain list per event and no chat, notifications or waitlist.
 
 ## Project layout
 
