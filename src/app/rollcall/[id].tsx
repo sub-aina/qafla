@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import { useNetworkState } from 'expo-network';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { checkIn, checkpoints, errorText, getEvent, loadRollCall, postCheckpoint, roster, storeRollCall, type SavedRollCall } from '../../api';
 import { afterSync, isPresent, record, type ScanResult } from '../../rollcall';
 import { color, font } from '../../theme';
@@ -142,9 +142,21 @@ export default function RollCall() {
 function Scanner({ onScan }: { onScan: (data: string) => void }) {
   const [permission, request] = useCameraPermissions();
   const [open, setOpen] = useState(false);
+  const [noCamera, setNoCamera] = useState(false);
   const last = useRef({ data: '', at: 0 });
 
-  if (!open) return <Button title="Scan passes" onPress={() => setOpen(true)} style={styles.gapTop} />;
+  // A computer may have no camera at all. Say so, and point to the Check in buttons instead.
+  const start = async () => {
+    if (Platform.OS === 'web' && !(await CameraView.isAvailableAsync().catch(() => false))) return setNoCamera(true);
+    setOpen(true);
+  };
+  if (noCamera)
+    return (
+      <View style={styles.gapTop}>
+        <P>No camera found on this device. Use Check in next to each name below.</P>
+      </View>
+    );
+  if (!open) return <Button title="Scan passes" onPress={start} style={styles.gapTop} />;
   if (!permission) return <Loading />;
   if (!permission.granted)
     return (
@@ -158,6 +170,7 @@ function Scanner({ onScan }: { onScan: (data: string) => void }) {
       <CameraView
         style={styles.camera}
         facing="back"
+        onMountError={() => setNoCamera(true)}
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
         onBarcodeScanned={({ data }) => {
           const now = Date.now();
