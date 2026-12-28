@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { act, errorText, getBooking, getFamilyLink, setFamilyLink } from '../../api';
 import { isActive, type Status } from '../../booking';
 import { LivePass } from '../../LivePass';
@@ -101,6 +101,21 @@ function FamilyLinkBox({ bookingId }: { bookingId: string }) {
   const q = useQuery(() => getFamilyLink(bookingId), [bookingId]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [shared, setShared] = useState<'copied' | 'manual'>();
+
+  // Phones (and browsers with a share sheet) share. Desktop browsers often have none: copy the link instead,
+  // and if copying is blocked, show it selected so it can be copied by hand.
+  const share = async (url: string) => {
+    if (Platform.OS !== 'web' || typeof navigator.share === 'function') {
+      return void Share.share({ message: `Follow my trip on Qafla: ${url}` }).catch(() => {});
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared('copied');
+    } catch {
+      setShared('manual');
+    }
+  };
 
   const toggle = async (on: boolean) => {
     setBusy(true);
@@ -122,11 +137,21 @@ function FamilyLinkBox({ bookingId }: { bookingId: string }) {
       {q.data?.active ? (
         <View>
           <Text selectable style={styles.link}>{`${webBase()}/family/${q.data.token}`}</Text>
-          <Button
-            title="Share link"
-            style={styles.gap}
-            onPress={() => Share.share({ message: `Follow my trip on Qafla: ${webBase()}/family/${q.data!.token}` }).catch(() => {})}
-          />
+          <Button title="Share link" style={styles.gap} onPress={() => share(`${webBase()}/family/${q.data!.token}`)} />
+          {shared === 'copied' && <View style={styles.gap} accessibilityLiveRegion="polite"><P>Link copied</P></View>}
+          {shared === 'manual' && (
+            <View style={styles.gap}>
+              <P muted>Copy this link:</P>
+              <TextInput
+                style={styles.copyBox}
+                value={`${webBase()}/family/${q.data.token}`}
+                readOnly
+                autoFocus
+                selectTextOnFocus
+                accessibilityLabel="Family link"
+              />
+            </View>
+          )}
           <Button kind="secondary" title="Turn off link" style={styles.gap} onPress={() => toggle(false)} busy={busy} />
         </View>
       ) : (
@@ -146,4 +171,5 @@ const styles = StyleSheet.create({
   cancel: { marginTop: 28, paddingTop: 16, borderTopWidth: 1, borderColor: color.line },
   family: { marginTop: 8, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: color.line, backgroundColor: color.paper },
   link: { fontFamily: font.body, fontSize: 14, color: color.ink, marginTop: 12 },
+  copyBox: { fontFamily: font.body, fontSize: 14, color: color.ink, marginTop: 6, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.page },
 });
